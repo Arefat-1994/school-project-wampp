@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Messages - SMS{% endblock %}
+{% block page_title %}Messages{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('family_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Academic</div>
+<a href="{{ url_for('family_progress') }}" class="nav-link"><span class="nav-icon">📈</span> Progress</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('family_messages') }}" class="nav-link active"><span class="nav-icon">💬</span> Messages</a>
+<div class="nav-section-title">Account</div>
+<a href="{{ url_for('family_profile') }}" class="nav-link"><span class="nav-icon">👤</span> Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">📥 Inbox</h3>
+        <span class="badge badge-info">{{ messages|length }} messages</span>
+    </div>
+    <div class="card-body">
+        {% if messages %}
+        {% for msg in messages %}
+        <div class="announcement-card">
+            <div class="announcement-title">{{ msg.subject }}</div>
+            <div class="announcement-meta">
+                <span>From: {{ msg.sender_name }}</span>
+                <span>{{ msg.sent_at }}</span>
+            </div>
+            <div class="announcement-content">{{ msg.message_body }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">💬</div>
+            <p>No messages yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

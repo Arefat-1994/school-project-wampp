@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My Courses - SMS{% endblock %}
+{% block page_title %}My Courses{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('student_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Academic</div>
+<a href="{{ url_for('student_application') }}" class="nav-link"><span class="nav-icon">📋</span> Application</a>
+<a href="{{ url_for('student_courses') }}" class="nav-link active"><span class="nav-icon">📚</span> My Courses</a>
+<a href="{{ url_for('student_results') }}" class="nav-link"><span class="nav-icon">📝</span> My Results</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('student_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<div class="nav-section-title">Account</div>
+<a href="{{ url_for('student_profile') }}" class="nav-link"><span class="nav-icon">👤</span> Profile</a>
+{% endblock %}
+
+{% block content %}
+{% if student and student.grade_level %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">📚 Enrolled Subjects: {{ student.grade_level if student else 'N/A' }}</h3>
+    </div>
+    <div class="card-body">
+        {% if subjects %}
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Subject Name</th>
+                        <th>Academic Level</th>
+                        <th>Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in subjects %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ s.subject_name }}</strong></td>
+                        <td><span class="badge badge-primary">{{ student.grade_level }}</span></td>
+                        <td>{{ academic_year }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <p>No subjects found for your grade level.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <p>Complete your application and get approved to see your courses</p>
+        <a href="{{ url_for('student_application') }}" class="btn btn-primary btn-sm mt-md">Go to Application</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

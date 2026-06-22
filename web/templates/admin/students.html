@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Manage Students - SMS{% endblock %}
+{% block page_title %}Manage Students{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Management</div>
+<a href="{{ url_for('admin_students') }}" class="nav-link active"><span class="nav-icon">👨‍🎓</span> Students</a>
+<a href="{{ url_for('admin_teachers') }}" class="nav-link"><span class="nav-icon">👩‍🏫</span> Teachers</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link"><span class="nav-icon">📚</span> Courses</a>
+<a href="{{ url_for('admin_applications') }}" class="nav-link"><span class="nav-icon">📋</span> Applications</a>
+<div class="nav-section-title">Academics</div>
+<a href="{{ url_for('admin_results') }}" class="nav-link"><span class="nav-icon">📝</span> Results</a>
+<a href="{{ url_for('admin_reports') }}" class="nav-link"><span class="nav-icon">📈</span> Reports</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('admin_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<a href="{{ url_for('admin_announcements') }}" class="nav-link"><span class="nav-icon">📢</span> Announcements</a>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h3 class="section-title">Registered Students</h3>
+    <span class="badge badge-info">{{ students|length }} total</span>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Gender</th>
+                <th>Grade Level</th>
+                <th>Year</th>
+                <th>Semester</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if students %}
+            {% for s in students %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ s.student_id }}</strong></td>
+                <td>{{ s.first_name }} {{ s.last_name }}</td>
+                <td>{{ s.gender or '-' }}</td>
+                <td><span class="badge badge-primary">{{ s.grade_level }}</span></td>
+                <td>{{ s.academic_year }}</td>
+                <td>{{ s.semester }}</td>
+                <td>
+                    {% if s.registration_status == 'Registered' %}
+                    <span class="badge badge-success">{{ s.registration_status }}</span>
+                    {% else %}
+                    <span class="badge badge-warning">{{ s.registration_status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form id="del_{{ s.registration_id }}" method="POST"
+                        action="{{ url_for('admin_delete_student', reg_id=s.registration_id) }}"
+                        style="display:inline;">
+                        <button type="button" class="btn btn-danger btn-sm"
+                            onclick="confirmDelete('del_{{ s.registration_id }}', '{{ s.first_name }} {{ s.last_name }}')">
+                            🗑️
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="9" class="empty-state">
+                    <div class="empty-icon">👨‍🎓</div>
+                    <p>No students registered yet</p>
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

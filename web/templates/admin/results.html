@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Results - SMS{% endblock %}
+{% block page_title %}Academic Results{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Management</div>
+<a href="{{ url_for('admin_students') }}" class="nav-link"><span class="nav-icon">👨‍🎓</span> Students</a>
+<a href="{{ url_for('admin_teachers') }}" class="nav-link"><span class="nav-icon">👩‍🏫</span> Teachers</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link"><span class="nav-icon">📚</span> Courses</a>
+<a href="{{ url_for('admin_applications') }}" class="nav-link"><span class="nav-icon">📋</span> Applications</a>
+<div class="nav-section-title">Academics</div>
+<a href="{{ url_for('admin_results') }}" class="nav-link active"><span class="nav-icon">📝</span> Results</a>
+<a href="{{ url_for('admin_reports') }}" class="nav-link"><span class="nav-icon">📈</span> Reports</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('admin_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<a href="{{ url_for('admin_announcements') }}" class="nav-link"><span class="nav-icon">📢</span> Announcements</a>
+{% endblock %}
+
+{% block content %}
+<!-- Grade Filter -->
+<div class="card mb-lg">
+    <div class="toolbar">
+        <form method="GET" action="{{ url_for('admin_results') }}" class="d-flex gap-md align-center flex-wrap">
+            <label class="form-label" style="margin:0;">Grade Level:</label>
+            <select name="grade" class="filter-select auto-submit">
+                <option value="">-- Select Grade --</option>
+                {% for g in all_grades %}
+                <option value="{{ g }}" {% if g==current_grade %}selected{% endif %}>{{ g }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+{% if current_grade %}
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Student ID</th>
+                <th>Student Name</th>
+                <th>Subject</th>
+                <th>Mid</th>
+                <th>Final</th>
+                <th>Assignment</th>
+                <th>Quiz</th>
+                <th>Total</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if results %}
+            {% for r in results %}
+            {% set grade_info = calculate_grade(r.total) %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ r.student_id }}</strong></td>
+                <td>{{ r.first_name or '' }} {{ r.last_name or '' }}</td>
+                <td>{{ r.subject_name }}</td>
+                <td>{{ r.mid or '-' }}</td>
+                <td>{{ r.final or '-' }}</td>
+                <td>{{ r.assignment or '-' }}</td>
+                <td>{{ r.quiz or '-' }}</td>
+                <td><strong>{{ r.total or '-' }}</strong></td>
+                <td>
+                    {% if grade_info[0] in ['A+', 'A', 'A-'] %}
+                    <span class="badge badge-success">{{ grade_info[0] }}</span>
+                    {% elif grade_info[0] in ['B+', 'B', 'B-'] %}
+                    <span class="badge badge-info">{{ grade_info[0] }}</span>
+                    {% elif grade_info[0] in ['C+', 'C', 'C-'] %}
+                    <span class="badge badge-warning">{{ grade_info[0] }}</span>
+                    {% elif grade_info[0] == 'F' %}
+                    <span class="badge badge-danger">{{ grade_info[0] }}</span>
+                    {% else %}
+                    <span class="badge badge-primary">{{ grade_info[0] }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="10" class="empty-state">
+                    <div class="empty-icon">📝</div>
+                    <p>No results found for {{ current_grade }}</p>
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <p>Select a grade level to view results</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

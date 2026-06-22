@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Application Details - School Management System{% endblock %}
+{% block page_title %}Application Review{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Management</div>
+<a href="{{ url_for('admin_students') }}" class="nav-link"><span class="nav-icon">👨‍🎓</span> Students</a>
+<a href="{{ url_for('admin_teachers') }}" class="nav-link"><span class="nav-icon">👩‍🏫</span> Teachers</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link"><span class="nav-icon">📚</span> Courses</a>
+<a href="{{ url_for('admin_applications') }}" class="nav-link"><span class="nav-icon">📋</span> Applications</a>
+{% endblock %}
+
+{% block content %}
+<div class="app-form-card">
+    <div class="form-header">
+        <div class="student-photo-mini"
+            style="width: 100px; height: 120px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden; background: #f8fafc; margin-right: 20px;">
+            {% if app.student_photo_path %}
+            <img src="{{ url_for('uploaded_file', filename=app.student_photo_path) }}" alt="Photo"
+                style="width: 100%; height: 100%; object-fit: cover;">
+            {% else %}
+            <div
+                style="display: flex; align-items: center; justify-content: center; height: 100%; color: #cbd5e1; font-size: 2rem;">
+                👤</div>
+            {% endif %}
+        </div>
+        <div>
+            <h2>{{ app.first_name }} {{ app.last_name }}</h2>
+            <p class="text-secondary">Submitted on: {{ app.created_at }} | Status: <strong>{{ app.application_status or
+                    app.status }}</strong></p>
+            <p class="text-secondary">Student ID: {{ app.student_id }}</p>
+        </div>
+        <div style="margin-left: auto; display: flex; gap: 10px; align-items: center;">
+            <form method="POST" action="{{ url_for('admin_approve_application', app_id=app.id) }}">
+                <button type="submit" class="btn btn-success" style="padding: 10px 20px; font-weight: 600;">✅ Approve
+                    Application</button>
+            </form>
+            <form method="POST" action="{{ url_for('admin_reject_application', app_id=app.id) }}">
+                <button type="submit" class="btn btn-danger" style="padding: 10px 20px; font-weight: 600;">❌
+                    Reject</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-top: 20px;">
+        <div>
+            <h4 class="section-title mb-lg"
+                style="color: var(--accent-primary); border-left: 4px solid var(--accent-primary); padding-left: 10px;">
+                👤 Personal Information</h4>
+            <div class="table-container mb-xl">
+                <table class="data-table">
+                    <tr>
+                        <th>Gender</th>
+                        <td>{{ app.gender }}</td>
+                        <th>DOB</th>
+                        <td>{{ app.date_of_birth }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nationality</th>
+                        <td>{{ app.nationality }}</td>
+                        <th>Student ID</th>
+                        <td>{{ app.student_id }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h4 class="section-title mb-lg mt-xl"
+                style="color: var(--accent-primary); border-left: 4px solid var(--accent-primary); padding-left: 10px;">
+                🏠 Location & Contact</h4>
+            <div class="table-container mb-xl">
+                <table class="data-table">
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ app.email }}</td>
+                        <th>Phone</th>
+                        <td>{{ app.phone }}</td>
+                    </tr>
+                    <tr>
+                        <th>City</th>
+                        <td>{{ app.city }}</td>
+                        <th>State</th>
+                        <td>{{ app.state }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address</th>
+                        <td>{{ app.address }}</td>
+                        <th>Postal Code</th>
+                        <td>{{ app.postal_code }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h4 class="section-title mb-lg mt-xl"
+                style="color: var(--accent-primary); border-left: 4px solid var(--accent-primary); padding-left: 10px;">
+                👨‍👩‍👧 Family Background</h4>
+            <div class="table-container">
+                <table class="data-table">
+                    <!-- Father -->
+                    <tr>
+                        <td colspan="4" style="background:#f1f5f9; font-weight:700;">Father's Details</td>
+                    </tr>
+                    <tr>
+                        <th>Name</th>
+                        <td>{{ app.father_name }}</td>
+                        <th>Occupation</th>
+                        <td>{{ app.father_occupation }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone</th>
+                        <td>{{ app.father_phone }}</td>
+                        <th>Email</th>
+                        <td>{{ app.father_email }}</td>
+                    </tr>
+                    <!-- Mother -->
+                    <tr>
+                        <td colspan="4" style="background:#f1f5f9; font-weight:700;">Mother's Details</td>
+                    </tr>
+                    <tr>
+                        <th>Name</th>
+                        <td>{{ app.mother_name }}</td>
+                        <th>Occupation</th>
+                        <td>{{ app.mother_occupation }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone</th>
+                        <td>{{ app.mother_phone }}</td>
+                        <th>Email</th>
+                        <td>{{ app.mother_email }}</td>
+                    </tr>
+                    <!-- Guardian -->
+                    <tr>
+                        <td colspan="4" style="background:#f1f5f9; font-weight:700;">Guardian (If applicable)</td>
+                    </tr>
+                    <tr>
+                        <th>Name</th>
+                        <td>{{ app.guardian_name }}</td>
+                        <th>Relation</th>
+                        <td>{{ app.guardian_relation }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone</th>
+                        <td>{{ app.guardian_phone }}</td>
+                        <th>Email</th>
+                        <td>{{ app.guardian_email }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <h4 class="section-title mb-lg"
+                style="color: var(--accent-primary); border-left: 4px solid var(--accent-primary); padding-left: 10px;">
+                📚 Academic & Photos</h4>
+            <div class="card mb-xl" style="padding: 20px; border-left: 5px solid var(--info);">
+                <div class="mb-md">
+                    <label class="mini-label" style="font-size: 0.75rem; color: #64748b; font-weight: 700;">APPLYING
+                        FOR</label>
+                    <div class="mini-value" style="color: var(--accent-primary); font-size: 1.2rem; font-weight: 700;">
+                        {{ app.selected_grade }}</div>
+                </div>
+                <div class="mb-md">
+                    <label class="mini-label" style="font-size: 0.75rem; color: #64748b; font-weight: 700;">PREVIOUS
+                        SCHOOL</label>
+                    <div class="mini-value">{{ app.previous_school_name }}</div>
+                </div>
+                <hr style="margin: 15px 0; border: none; border-top: 1px solid #e2e8f0;">
+
+                <div style="display:flex; justify-content: space-between; gap:10px;">
+                    <div style="text-align:center;">
+                        <span style="font-size:0.7rem;">Father</span>
+                        <div
+                            style="width:60px; height:60px; background:#f1f5f9; margin:0 auto; overflow:hidden; border-radius:50%;">
+                            {% if app.father_photo_path %}
+                            <img src="{{ url_for('uploaded_file', filename=app.father_photo_path) }}"
+                                style="width:100%; height:100%; object-fit:cover;">
+                            {% else %}<span>👤</span>{% endif %}
+                        </div>
+                    </div>
+                    <div style="text-align:center;">
+                        <span style="font-size:0.7rem;">Mother</span>
+                        <div
+                            style="width:60px; height:60px; background:#f1f5f9; margin:0 auto; overflow:hidden; border-radius:50%;">
+                            {% if app.mother_photo_path %}
+                            <img src="{{ url_for('uploaded_file', filename=app.mother_photo_path) }}"
+                                style="width:100%; height:100%; object-fit:cover;">
+                            {% else %}<span>👤</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="section-title mb-lg"
+                style="color: var(--accent-primary); border-left: 4px solid var(--accent-primary); padding-left: 10px;">
+                📄 Attached Documents</h4>
+            <div class="card" style="padding: 20px;">
+                {% if app.student_id_path %}
+                <a href="{{ url_for('uploaded_file', filename=app.student_id_path) }}" target="_blank"
+                    class="btn btn-outline"
+                    style="display: block; width: 100%; margin-bottom: 10px; text-align: center; border: 1px solid #cbd5e1; padding: 10px; border-radius: 6px; text-decoration: none; color: var(--text-primary); background: #f8fafc;">🆔
+                    View Student ID</a>
+                {% else %}
+                <span
+                    style="display: block; margin-bottom: 15px; color: var(--text-muted); font-size: 0.85rem; text-align: center;">No
+                    ID Uploaded</span>
+                {% endif %}
+
+                {% if app.grade_certificate_path %}
+                <a href="{{ url_for('uploaded_file', filename=app.grade_certificate_path) }}" target="_blank"
+                    class="btn btn-outline"
+                    style="display: block; width: 100%; text-align: center; border: 1px solid #cbd5e1; padding: 10px; border-radius: 6px; text-decoration: none; color: var(--text-primary); background: #f8fafc;">📜
+                    View Certificate</a>
+                {% else %}
+                <span style="display: block; color: var(--text-muted); font-size: 0.85rem; text-align: center;">No
+                    Certificate Uploaded</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

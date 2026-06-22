@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Family Dashboard - SMS{% endblock %}
+{% block page_title %}Family Dashboard{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('family_dashboard') }}" class="nav-link active"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Academic</div>
+<a href="{{ url_for('family_progress') }}" class="nav-link"><span class="nav-icon">📈</span> Progress</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('family_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<div class="nav-section-title">Account</div>
+<a href="{{ url_for('family_profile') }}" class="nav-link"><span class="nav-icon">👤</span> Profile</a>
+{% endblock %}
+
+{% block content %}
+<!-- Welcome -->
+<!-- Framed Mini Stats -->
+<div class="framed-dashboard mb-xl">
+    <div class="mini-card info">
+        <div class="mini-icon">👨‍👩‍👧‍👦</div>
+        <div class="mini-value" style="font-size:0.85rem;">{{ family.father_name or family.guardian_name or current_user
+            if family else current_user }}</div>
+        <div class="mini-label">Guardian</div>
+    </div>
+    <div class="mini-card success">
+        <div class="mini-icon">👨‍🎓</div>
+        <div class="mini-value">{{ linked_students|length }}</div>
+        <div class="mini-label">Students</div>
+    </div>
+    <div class="mini-card warning">
+        <div class="mini-icon">📢</div>
+        <div class="mini-value">{{ announcements|length }}</div>
+        <div class="mini-label">News</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Linked Students -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">👨‍🎓 My Students</h3>
+            <a href="{{ url_for('family_progress') }}" class="btn btn-primary btn-sm">View Progress →</a>
+        </div>
+        <div class="card-body">
+            {% if linked_students %}
+            {% for s in linked_students %}
+            <div class="announcement-card">
+                <div class="announcement-title">{{ s.first_name }} {{ s.last_name }}</div>
+                <div class="announcement-meta">
+                    <span>{{ s.student_id }}</span>
+                    <span class="badge badge-primary">{{ s.grade_level }}</span>
+                    <span class="badge badge-success">{{ s.registration_status }}</span>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">👨‍🎓</div>
+                <p>No linked students found</p>
+                <p class="text-muted" style="font-size:0.82rem;">Make sure your profile phone numbers match the
+                    student's application parent contacts.</p>
+                <a href="{{ url_for('family_profile') }}" class="btn btn-primary btn-sm mt-md">Update Profile</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Announcements -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📢 Announcements</h3>
+        </div>
+        <div class="card-body">
+            {% if announcements %}
+            {% for ann in announcements %}
+            <div class="announcement-card">
+                <div class="announcement-title">{{ ann.title }}</div>
+                <div class="announcement-meta">
+                    <span class="badge badge-primary">{{ ann.category or 'General' }}</span>
+                    <span>{{ ann.created_at }}</span>
+                </div>
+                <div class="announcement-content">{{ ann.content[:120] }}...</div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📢</div>
+                <p>No announcements</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

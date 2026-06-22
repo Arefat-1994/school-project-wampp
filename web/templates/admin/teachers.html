@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Manage Teachers - SMS{% endblock %}
+{% block page_title %}Manage Teachers{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Management</div>
+<a href="{{ url_for('admin_students') }}" class="nav-link"><span class="nav-icon">👨‍🎓</span> Students</a>
+<a href="{{ url_for('admin_teachers') }}" class="nav-link active"><span class="nav-icon">👩‍🏫</span> Teachers</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link"><span class="nav-icon">📚</span> Courses</a>
+<a href="{{ url_for('admin_applications') }}" class="nav-link"><span class="nav-icon">📋</span> Applications</a>
+<div class="nav-section-title">Academics</div>
+<a href="{{ url_for('admin_results') }}" class="nav-link"><span class="nav-icon">📝</span> Results</a>
+<a href="{{ url_for('admin_reports') }}" class="nav-link"><span class="nav-icon">📈</span> Reports</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('admin_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<a href="{{ url_for('admin_announcements') }}" class="nav-link"><span class="nav-icon">📢</span> Announcements</a>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h3 class="section-title">All Teachers</h3>
+    <a href="{{ url_for('admin_add_teacher') }}" class="btn btn-primary">➕ Add Teacher</a>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Teacher ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Gender</th>
+                <th>Department</th>
+                <th>Assignments</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if teachers %}
+            {% for t in teachers %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ t.teacher_id }}</strong></td>
+                <td>{{ t.first_name }} {{ t.last_name }}</td>
+                <td>{{ t.email }}</td>
+                <td>{{ t.gender or '-' }}</td>
+                <td>{{ t.department or '-' }}</td>
+                <td>
+                    {% if t.assignments %}
+                    <span class="text-muted" style="font-size:0.78rem;">{{ t.assignments[:60] }}{% if
+                        t.assignments|length > 60 %}...{% endif %}</span>
+                    {% else %}
+                    <span class="text-muted">None</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if t.status == 'Active' %}
+                    <span class="badge badge-success">Active</span>
+                    {% else %}
+                    <span class="badge badge-warning">{{ t.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form id="tdel_{{ t.id }}" method="POST"
+                        action="{{ url_for('admin_delete_teacher', teacher_pk=t.id) }}" style="display:inline;">
+                        <button type="button" class="btn btn-danger btn-sm"
+                            onclick="confirmDelete('tdel_{{ t.id }}', '{{ t.first_name }} {{ t.last_name }}')">
+                            🗑️
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="9" class="empty-state">
+                    <div class="empty-icon">👩‍🏫</div>
+                    <p>No teachers added yet</p>
+                    <a href="{{ url_for('admin_add_teacher') }}" class="btn btn-primary btn-sm">Add First Teacher</a>
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

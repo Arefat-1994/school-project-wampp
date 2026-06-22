@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Announcements - SMS{% endblock %}
+{% block page_title %}Announcements{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Management</div>
+<a href="{{ url_for('admin_students') }}" class="nav-link"><span class="nav-icon">👨‍🎓</span> Students</a>
+<a href="{{ url_for('admin_teachers') }}" class="nav-link"><span class="nav-icon">👩‍🏫</span> Teachers</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link"><span class="nav-icon">📚</span> Courses</a>
+<a href="{{ url_for('admin_applications') }}" class="nav-link"><span class="nav-icon">📋</span> Applications</a>
+<div class="nav-section-title">Academics</div>
+<a href="{{ url_for('admin_results') }}" class="nav-link"><span class="nav-icon">📝</span> Results</a>
+<a href="{{ url_for('admin_reports') }}" class="nav-link"><span class="nav-icon">📈</span> Reports</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('admin_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<a href="{{ url_for('admin_announcements') }}" class="nav-link active"><span class="nav-icon">📢</span>
+    Announcements</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+    <!-- Post Announcement -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📢 Post Announcement</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin_announcements') }}">
+                <div class="form-group">
+                    <label class="form-label">Title</label>
+                    <input type="text" class="form-input" name="title" required placeholder="Announcement title">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" name="category">
+                            <option value="General">General</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Event">Event</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" name="priority">
+                            <option value="Normal">Normal</option>
+                            <option value="High">High</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Content</label>
+                    <textarea class="form-textarea" name="content" required
+                        placeholder="Announcement content..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">📢 Post</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📋 All Announcements</h3>
+            <span class="badge badge-info">{{ announcements|length }}</span>
+        </div>
+        <div class="card-body">
+            {% if announcements %}
+            {% for ann in announcements %}
+            <div class="announcement-card">
+                <div class="d-flex justify-between align-center">
+                    <div class="announcement-title">{{ ann.title }}</div>
+                    <form method="POST" action="{{ url_for('admin_delete_announcement', ann_id=ann.id) }}"
+                        style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm btn-icon"
+                            onclick="return confirm('Delete?')">🗑️</button>
+                    </form>
+                </div>
+                <div class="announcement-meta">
+                    <span class="badge badge-primary">{{ ann.category }}</span>
+                    {% if ann.priority == 'High' %}
+                    <span class="badge badge-danger">{{ ann.priority }}</span>
+                    {% endif %}
+                    <span>{{ ann.created_at }}</span>
+                </div>
+                <div class="announcement-content">{{ ann.content[:150] }}{% if ann.content|length > 150 %}...{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📢</div>
+                <p>No announcements posted</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

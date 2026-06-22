@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}School Management System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Navigation Overlay (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Wrapper -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">🏫</div>
+                <div class="logo-text">
+                    <h1>SMS Pro</h1>
+                    <span>Sky Edition</span>
+                </div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            {% block sidebar %}{% endblock %}
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">{{ current_user[0]|upper if current_user else 'U' }}</div>
+                <div class="user-details">
+                    <span class="user-name">{{ current_user or 'Guest' }}</span>
+                    <span class="user-role">{{ session.get('role', 'User') }}</span>
+                </div>
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn-icon" title="Logout" style="color:white;">🚪</a>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <main class="main-content" id="mainContent">
+        <!-- Header / Toolbar -->
+        <header class="main-header">
+            <div class="header-left">
+                <button class="btn-icon" id="sidebarToggle" title="Toggle Sidebar">☰</button>
+                <h2 class="page-title">{% block page_title %}Dashboard{% endblock %}</h2>
+            </div>
+            <div class="header-right">
+                <div class="search-bar">
+                    <input type="text" placeholder="Search anything...">
+                    <span>🔍</span>
+                </div>
+                <div class="header-actions" style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn-icon" id="themeToggle" title="Toggle Theme">🌓</button>
+                    <a href="{{ url_for('logout') }}" class="btn-icon" title="Logout"
+                        style="color: var(--danger);">🚪</a>
+                </div>
+            </div>
+        </header>
+
+        <section class="page-container" style="padding: var(--space-xl);">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        // Inline script for immediate responsiveness
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            if (localStorage.getItem('sms_sidebar_collapsed') === 'true') {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+            }
+        });
+    </script>
+</body>
+
+</html>

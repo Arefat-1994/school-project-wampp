@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}My Profile - SMS{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('student_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Academic</div>
+<a href="{{ url_for('student_application') }}" class="nav-link"><span class="nav-icon">📋</span> Application</a>
+<a href="{{ url_for('student_courses') }}" class="nav-link"><span class="nav-icon">📚</span> My Courses</a>
+<a href="{{ url_for('student_results') }}" class="nav-link"><span class="nav-icon">📝</span> My Results</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('student_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<div class="nav-section-title">Account</div>
+<a href="{{ url_for('student_profile') }}" class="nav-link active"><span class="nav-icon">👤</span> Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+    <!-- Profile Info -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">👤 Personal Information</h3>
+        </div>
+        <div class="card-body">
+            {% if app %}
+            <div style="text-align:center; margin-bottom: var(--space-xl);">
+                <div
+                    style="width:80px; height:80px; border-radius:50%; background: var(--accent-gradient); display:flex; align-items:center; justify-content:center; font-size:2rem; color:#fff; margin:0 auto var(--space-md);">
+                    {{ (app.first_name or 'S')[0]|upper }}
+                </div>
+                <h3>{{ app.first_name or '' }} {{ app.last_name or '' }}</h3>
+                <p class="text-muted">{{ app.student_id or 'No ID yet' }}</p>
+            </div>
+            <table class="data-table">
+                <tr>
+                    <td class="fw-semibold text-muted">Email</td>
+                    <td>{{ app.email or '-' }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Phone</td>
+                    <td>{{ app.phone or '-' }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Gender</td>
+                    <td>{{ app.gender or '-' }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Date of Birth</td>
+                    <td>{{ app.date_of_birth or '-' }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Address</td>
+                    <td>{{ app.address or '-' }}, {{ app.city or '' }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Grade Level</td>
+                    <td>{{ app.grade_level or '-' }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Status</td>
+                    <td>
+                        {% if app.status == 'Approved' %}<span class="badge badge-success">{{ app.status }}</span>
+                        {% elif app.status == 'Submitted' %}<span class="badge badge-warning">{{ app.status }}</span>
+                        {% else %}<span class="badge badge-info">{{ app.status or 'Draft' }}</span>{% endif %}
+                    </td>
+                </tr>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">👤</div>
+                <p>No profile data. Submit your application first.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Registration Info -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">🎓 Registration Details</h3>
+        </div>
+        <div class="card-body">
+            {% if reg %}
+            <table class="data-table">
+                <tr>
+                    <td class="fw-semibold text-muted">Student ID</td>
+                    <td><strong>{{ reg.student_id }}</strong></td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Grade Level</td>
+                    <td>{{ reg.grade_level }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Academic Year</td>
+                    <td>{{ reg.academic_year }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Semester</td>
+                    <td>{{ reg.semester }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Status</td>
+                    <td>
+                        <span class="badge badge-success">{{ reg.registration_status }}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold text-muted">Registered On</td>
+                    <td>{{ reg.registration_date }}</td>
+                </tr>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🎓</div>
+                <p>Not yet registered</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

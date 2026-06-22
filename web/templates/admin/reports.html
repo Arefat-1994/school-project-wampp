@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Reports - SMS{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Management</div>
+<a href="{{ url_for('admin_students') }}" class="nav-link"><span class="nav-icon">👨‍🎓</span> Students</a>
+<a href="{{ url_for('admin_teachers') }}" class="nav-link"><span class="nav-icon">👩‍🏫</span> Teachers</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link"><span class="nav-icon">📚</span> Courses</a>
+<a href="{{ url_for('admin_applications') }}" class="nav-link"><span class="nav-icon">📋</span> Applications</a>
+<div class="nav-section-title">Academics</div>
+<a href="{{ url_for('admin_results') }}" class="nav-link"><span class="nav-icon">📝</span> Results</a>
+<a href="{{ url_for('admin_reports') }}" class="nav-link active"><span class="nav-icon">📈</span> Reports</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('admin_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<a href="{{ url_for('admin_announcements') }}" class="nav-link"><span class="nav-icon">📢</span> Announcements</a>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="stats-grid">
+    <div class="stat-card info">
+        <div class="stat-icon">👨‍🎓</div>
+        <div class="stat-value">{{ stats.total_students }}</div>
+        <div class="stat-label">Total Students</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-icon">👩‍🏫</div>
+        <div class="stat-value">{{ stats.total_teachers }}</div>
+        <div class="stat-label">Total Teachers</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-icon">👦</div>
+        <div class="stat-value">{{ stats.male_students }}</div>
+        <div class="stat-label">Male Students</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="stat-icon">👧</div>
+        <div class="stat-value">{{ stats.female_students }}</div>
+        <div class="stat-label">Female Students</div>
+    </div>
+</div>
+
+<!-- Grade Distribution -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">📊 Student Distribution by Grade</h3>
+    </div>
+    <div class="card-body">
+        {% if grade_dist %}
+        {% for row in grade_dist %}
+        {% set max_count = grade_dist|map(attribute=1)|list|max if grade_dist else 1 %}
+        <div style="margin-bottom: var(--space-md);">
+            <div class="d-flex justify-between align-center mb-sm">
+                <span class="fw-semibold" style="font-size:0.85rem;">{{ row[0] }}</span>
+                <span class="badge badge-primary">{{ row[1] }} students</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ (row[1] / max_count * 100) if max_count else 0 }}%;"></div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📊</div>
+            <p>No distribution data available</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

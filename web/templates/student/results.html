@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}My Results - SMS{% endblock %}
+{% block page_title %}Academic Results{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('student_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Academic</div>
+<a href="{{ url_for('student_application') }}" class="nav-link"><span class="nav-icon">📋</span> Application</a>
+<a href="{{ url_for('student_courses') }}" class="nav-link"><span class="nav-icon">📚</span> My Courses</a>
+<a href="{{ url_for('student_results') }}" class="nav-link active"><span class="nav-icon">📝</span> My Results</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('student_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<div class="nav-section-title">Account</div>
+<a href="{{ url_for('student_profile') }}" class="nav-link"><span class="nav-icon">👤</span> Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    {% if grouped_results %}
+    {% for group in grouped_results %}
+    <details class="result-card mb-lg" open>
+        <summary class="result-header">
+            <div class="header-content">
+                <span class="header-icon">🎓</span>
+                <span class="header-title">{{ group.grade }} | {{ group.year }} | Semester {{ group.semester }}</span>
+            </div>
+            <span class="toggle-icon">▼</span>
+        </summary>
+
+        <div class="result-body">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th class="text-center">Grade</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in group.courses %}
+                    <tr>
+                        <td style="font-weight: 500;">
+                            {{ course.subject_name }}
+                            <div style="font-size: 0.75rem; color: #64748b;">Credit: {{ course.credit or '3' }}(X)</div>
+                        </td>
+                        <td class="text-center">{{ course.letter_grade or '-' }}</td>
+                        <td class="text-center">
+                            <div style="font-weight:bold;">{{ course.grade_point or '0.0' }}</div>
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-warning btn-sm"
+                                onclick="openResultModal('{{ course.subject_name }}', '{{ course.mid }}', '{{ course.assignment }}', '{{ course.quiz }}', '{{ course.final }}', '{{ course.total }}')">
+                                🔓 View
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="result-footer">
+            STATUS: <span style="font-weight:bold; color:green;">Good Standing</span> (Generated on: {{
+            group.courses[0].result_date }})
+        </div>
+    </details>
+    {% endfor %}
+
+    <!-- Modal for Detailed Result -->
+    <div id="resultModal" class="modal-overlay"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div class="modal-content"
+            style="background: white; padding: 25px; border-radius: 8px; width: 90%; max-width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                <h3 id="modalSubject" style="margin: 0; color: #334155;">Subject Name</h3>
+                <span onclick="closeResultModal()"
+                    style="cursor: pointer; font-size: 1.5rem; color: #94a3b8;">&times;</span>
+            </div>
+
+            <div class="result-breakdown">
+                <div class="breakdown-row"
+                    style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #e2e8f0;">
+                    <span>Wait Results (Mid)</span>
+                    <span id="modalMid" style="font-weight: bold;">-</span>
+                </div>
+                <div class="breakdown-row"
+                    style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #e2e8f0;">
+                    <span>Assignment</span>
+                    <span id="modalAssign" style="font-weight: bold;">-</span>
+                </div>
+                <div class="breakdown-row"
+                    style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #e2e8f0;">
+                    <span>Quiz</span>
+                    <span id="modalQuiz" style="font-weight: bold;">-</span>
+                </div>
+                <div class="breakdown-row"
+                    style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #e2e8f0;">
+                    <span>Final Exam</span>
+                    <span id="modalFinal" style="font-weight: bold;">-</span>
+                </div>
+                <div class="breakdown-row"
+                    style="display: flex; justify-content: space-between; padding: 15px 0 5px 0; font-size: 1.1rem; color: #22c55e;">
+                    <span>Total Score</span>
+                    <span id="modalTotal" style="font-weight: 800;">-</span>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; text-align: right;">
+                <button onclick="closeResultModal()" class="btn btn-primary btn-sm">Close</button>
+            </div>
+        </div>
+    </div>
+    {% else %}
+
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>No Results Found</h3>
+        <p>Your academic results will appear here once published.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .result-card {
+        background: white;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .result-card[open] {
+        box-shadow: var(--shadow-md);
+    }
+
+    .result-header {
+        background: #22c55e;
+        /* Green matching example */
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        padding: 15px 20px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        list-style: none;
+        /* Hide default marker */
+    }
+
+    .result-header::-webkit-details-marker {
+        display: none;
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .header-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .toggle-icon {
+        transition: transform 0.3s;
+    }
+
+    details[open] .toggle-icon {
+        transform: rotate(180deg);
+    }
+
+    .result-body {
+        padding: 20px;
+        animation: slideDown 0.3s ease-out;
+    }
+
+    .result-footer {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #f1f5f9;
+        font-size: 0.8rem;
+        color: #64748b;
+        text-align: right;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .text-center {
+        text-align: center;
+    }
+</style>
+{% endblock %}

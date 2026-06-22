@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Student Progress - SMS{% endblock %}
+{% block page_title %}Student Progress{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('family_dashboard') }}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Academic</div>
+<a href="{{ url_for('family_progress') }}" class="nav-link active"><span class="nav-icon">📈</span> Progress</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('family_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<div class="nav-section-title">Account</div>
+<a href="{{ url_for('family_profile') }}" class="nav-link"><span class="nav-icon">👤</span> Profile</a>
+{% endblock %}
+
+{% block content %}
+<!-- Student Selector -->
+<div class="card mb-lg">
+    <div class="toolbar">
+        <form method="GET" action="{{ url_for('family_progress') }}" class="d-flex gap-md align-center flex-wrap">
+            <label class="form-label" style="margin:0;">Select Student:</label>
+            <select name="student_id" class="filter-select auto-submit">
+                <option value="">-- Select Student --</option>
+                {% for s in linked_students %}
+                <option value="{{ s.student_id }}" {% if s.student_id==request.args.get('student_id') %}selected{% endif
+                    %}>
+                    {{ s.first_name }} {{ s.last_name }} ({{ s.grade_level }})
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+{% if student_info %}
+<!-- Student Info -->
+<div class="stats-grid mb-lg">
+    <div class="stat-card info">
+        <div class="stat-icon">🆔</div>
+        <div class="stat-value" style="font-size:1rem;">{{ student_info.student_id }}</div>
+        <div class="stat-label">Student ID</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-icon">👨‍🎓</div>
+        <div class="stat-value" style="font-size:0.95rem;">{{ student_info.first_name }} {{ student_info.last_name }}
+        </div>
+        <div class="stat-label">Student Name</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-icon">📚</div>
+        <div class="stat-value" style="font-size:0.95rem;">{{ student_info.grade_level }}</div>
+        <div class="stat-label">Grade Level</div>
+    </div>
+    <div class="stat-card info">
+        <div class="stat-icon">📝</div>
+        <div class="stat-value">{{ results|length }}</div>
+        <div class="stat-label">Subjects</div>
+    </div>
+</div>
+
+{% if results %}
+<!-- Performance Summary -->
+{% set scores = results|selectattr('total', 'ne', None)|map(attribute='total')|list %}
+{% if scores %}
+<div class="card mb-lg">
+    <div class="card-header">
+        <h3 class="card-title">📊 Performance Summary</h3>
+    </div>
+    <div class="card-body">
+        <div class="stats-grid">
+            <div class="stat-card success">
+                <div class="stat-value">{{ "%.1f"|format(scores|map('float')|sum / scores|length) }}%</div>
+                <div class="stat-label">Average Score</div>
+            </div>
+            <div class="stat-card info">
+                <div class="stat-value">{{ scores|map('float')|max|round(1) }}%</div>
+                <div class="stat-label">Highest Score</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-value">{{ scores|map('float')|min|round(1) }}%</div>
+                <div class="stat-label">Lowest Score</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Results Table -->
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Subject</th>
+                <th>Mid</th>
+                <th>Final</th>
+                <th>Assignment</th>
+                <th>Quiz</th>
+                <th>Total</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in results %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ r.subject_name }}</strong></td>
+                <td>{{ r.mid or '-' }}</td>
+                <td>{{ r.final or '-' }}</td>
+                <td>{{ r.assignment or '-' }}</td>
+                <td>{{ r.quiz or '-' }}</td>
+                <td><strong>{{ r.total or '-' }}</strong></td>
+                <td>
+                    {% if r.letter_grade in ['A+', 'A', 'A-'] %}
+                    <span class="badge badge-success">{{ r.letter_grade }}</span>
+                    {% elif r.letter_grade in ['B+', 'B', 'B-'] %}
+                    <span class="badge badge-info">{{ r.letter_grade }}</span>
+                    {% elif r.letter_grade in ['C+', 'C', 'C-'] %}
+                    <span class="badge badge-warning">{{ r.letter_grade }}</span>
+                    {% elif r.letter_grade == 'F' %}
+                    <span class="badge badge-danger">{{ r.letter_grade }}</span>
+                    {% else %}
+                    <span class="badge badge-primary">{{ r.letter_grade }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <p>No results available for this student</p>
+    </div>
+</div>
+{% endif %}
+{% elif linked_students %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📈</div>
+        <p>Select a student above to view their progress</p>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <p>No linked students found. Update your profile with matching phone numbers.</p>
+        <a href="{{ url_for('family_profile') }}" class="btn btn-primary btn-sm mt-md">Update Profile</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

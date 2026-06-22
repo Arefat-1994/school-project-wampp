@@ -1,0 +1,16 @@
+# Uploaded files
+uploads/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs and temp files
+*.log
+*.txt
+*.pos
+
+# Environment
+.env
+venv/

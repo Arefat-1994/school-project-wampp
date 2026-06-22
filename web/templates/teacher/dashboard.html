@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard - SMS{% endblock %}
+{% block page_title %}Teacher Dashboard{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('teacher_dashboard') }}" class="nav-link active"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Academic</div>
+<a href="{{ url_for('teacher_courses') }}" class="nav-link"><span class="nav-icon">📚</span> My Courses</a>
+<a href="{{ url_for('teacher_results') }}" class="nav-link"><span class="nav-icon">📝</span> Results</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('teacher_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+{% endblock %}
+
+{% block content %}
+{% if teacher %}
+<!-- Framed Mini Stats -->
+<div class="framed-dashboard mb-xl">
+    <div class="mini-card info">
+        <div class="mini-icon">🆔</div>
+        <div class="mini-value" style="font-size:0.9rem;">{{ teacher.teacher_id }}</div>
+        <div class="mini-label">Teacher ID</div>
+    </div>
+    <div class="mini-card success">
+        <div class="mini-icon">👩‍🏫</div>
+        <div class="mini-value" style="font-size:0.9rem;">{{ teacher.first_name }} {{ teacher.last_name }}</div>
+        <div class="mini-label">Full Name</div>
+    </div>
+    <div class="mini-card warning">
+        <div class="mini-icon">🏫</div>
+        <div class="mini-value" style="font-size:0.9rem;">{{ teacher.department or 'Unassigned' }}</div>
+        <div class="mini-label">Department</div>
+    </div>
+    <div class="mini-card danger">
+        <div class="mini-icon">📚</div>
+        <div class="mini-value">{{ assignments|length }}</div>
+        <div class="mini-label">Assignments</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Assignments -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📚 My Assignments</h3>
+            <a href="{{ url_for('teacher_results') }}" class="btn btn-primary btn-sm">Enter Results →</a>
+        </div>
+        <div class="card-body">
+            {% if assignments %}
+            {% for a in assignments %}
+            <div class="announcement-card">
+                <div class="announcement-title">{{ a.subject_name }}</div>
+                <div class="announcement-meta">
+                    <span class="badge badge-primary">{{ a.grade_level }}</span>
+                    <span>{{ a.academic_year }}</span>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📚</div>
+                <p>No assignments yet</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Announcements -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📢 Announcements</h3>
+        </div>
+        <div class="card-body">
+            {% if announcements %}
+            {% for ann in announcements %}
+            <div class="announcement-card">
+                <div class="announcement-title">{{ ann.title }}</div>
+                <div class="announcement-meta">
+                    <span class="badge badge-primary">{{ ann.category or 'General' }}</span>
+                    <span>{{ ann.created_at }}</span>
+                </div>
+                <div class="announcement-content">{{ ann.content[:100] }}...</div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📢</div>
+                <p>No announcements</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <p>Teacher profile not found. Please contact the administrator.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

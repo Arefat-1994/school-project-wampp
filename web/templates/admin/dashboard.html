@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - SMS{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block sidebar %}
+<div class="nav-section-title">Main</div>
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link active"><span class="nav-icon">📊</span> Dashboard</a>
+<div class="nav-section-title">Management</div>
+<a href="{{ url_for('admin_students') }}" class="nav-link"><span class="nav-icon">👨‍🎓</span> Students</a>
+<a href="{{ url_for('admin_teachers') }}" class="nav-link"><span class="nav-icon">👩‍🏫</span> Teachers</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link"><span class="nav-icon">📚</span> Courses</a>
+<a href="{{ url_for('admin_applications') }}" class="nav-link"><span class="nav-icon">📋</span> Applications</a>
+<div class="nav-section-title">Academics</div>
+<a href="{{ url_for('admin_results') }}" class="nav-link"><span class="nav-icon">📝</span> Results</a>
+<a href="{{ url_for('admin_reports') }}" class="nav-link"><span class="nav-icon">📈</span> Reports</a>
+<div class="nav-section-title">Communication</div>
+<a href="{{ url_for('admin_messages') }}" class="nav-link"><span class="nav-icon">💬</span> Messages</a>
+<a href="{{ url_for('admin_announcements') }}" class="nav-link"><span class="nav-icon">📢</span> Announcements</a>
+{% endblock %}
+
+{% block content %}
+<!-- Framed Mini Stats -->
+<div class="framed-dashboard mb-xl">
+    <div class="mini-card info">
+        <div class="mini-icon">👨‍🎓</div>
+        <div class="mini-value">{{ stats.students }}</div>
+        <div class="mini-label">Students</div>
+    </div>
+    <div class="mini-card success">
+        <div class="mini-icon">👩‍🏫</div>
+        <div class="mini-value">{{ stats.teachers }}</div>
+        <div class="mini-label">Teachers</div>
+    </div>
+    <div class="mini-card warning">
+        <div class="mini-icon">📋</div>
+        <div class="mini-value">{{ stats.pending_apps }}</div>
+        <div class="mini-label">Pending</div>
+    </div>
+    <div class="mini-card danger">
+        <div class="mini-icon">📢</div>
+        <div class="mini-value">{{ stats.announcements }}</div>
+        <div class="mini-label">News</div>
+    </div>
+    <div class="mini-card info">
+        <div class="mini-icon">📚</div>
+        <div class="mini-value">{{ subjects|length }}</div>
+        <div class="mini-label">Courses</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Recent Applications -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📝 Recent Applications</h3>
+            <a href="{{ url_for('admin_applications') }}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="card-body">
+            {% if recent_apps %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Grade</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in recent_apps %}
+                        <tr>
+                            <td>{{ app.first_name }} {{ app.last_name }}</td>
+                            <td>{{ app.grade_level }}</td>
+                            <td><span
+                                    class="badge {% if app.status == 'Submitted' %}badge-warning{% elif app.status == 'Approved' %}badge-success{% else %}badge-info{% endif %}">{{
+                                    app.status }}</span></td>
+                            <td><a href="{{ url_for('admin_view_application', app_id=app.id) }}"
+                                    class="btn btn-outline btn-sm">Details</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <p>No recent applications</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- System Overview / Quick Actions -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">⚡ Quick Management</h3>
+        </div>
+        <div class="card-body">
+            <div class="btn-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                <a href="{{ url_for('admin_students') }}" class="btn btn-primary"
+                    style="justify-content: center; height: 100px; flex-direction: column;">
+                    <span style="font-size: 1.5rem; margin-bottom: 5px;">👨‍🎓</span> Enroll Student
+                </a>
+                <a href="{{ url_for('admin_teachers') }}" class="btn btn-success"
+                    style="justify-content: center; height: 100px; flex-direction: column;">
+                    <span style="font-size: 1.5rem; margin-bottom: 5px;">👩‍🏫</span> Add Teacher
+                </a>
+                <a href="{{ url_for('admin_announcements') }}" class="btn btn-warning"
+                    style="justify-content: center; height: 100px; flex-direction: column;">
+                    <span style="font-size: 1.5rem; margin-bottom: 5px;">📢</span> Site News
+                </a>
+                <a href="{{ url_for('admin_results') }}" class="btn btn-info"
+                    style="justify-content: center; height: 100px; flex-direction: column;">
+                    <span style="font-size: 1.5rem; margin-bottom: 5px;">📝</span> Grades
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
